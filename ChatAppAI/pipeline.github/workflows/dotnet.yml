@@ -1,4 +1,4 @@
-﻿name: .NET Build & Test
+﻿name: .NET Build & Publish
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest  # Use Windows since you want .exe
 
     steps:
     - name: Checkout code
@@ -17,7 +17,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 8.0.x
+        dotnet-version: '8.0.x'
 
     - name: Restore dependencies
       run: dotnet restore
@@ -27,3 +27,12 @@ jobs:
 
     - name: Run tests
       run: dotnet test --no-build --verbosity normal
+
+    - name: Publish console app
+      run: dotnet publish -c Release -r win-x64 --self-contained false -o ./publish
+
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ChatAppAI-Build
+        path: ./publish/**
